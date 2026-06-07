@@ -24,7 +24,7 @@ html {
 .scene {
 	background-color: var(--background);
 	border-radius: 4px;
-	width: min(90vw, 90vh);
+	width: min(90vw, 90vh * 16 / 9);
 	aspect-ratio: 16 / 9;
 	container-type: inline-size;
 	position: relative;
@@ -34,6 +34,13 @@ html {
 .bug {
 	position: absolute;
 	transform: rotate(-20deg);
+	pointer-events: all;
+}
+
+.bug img {
+	-webkit-user-drag: none;
+	pointer-events: none;
+	user-select: none;
 }
 
 .crosshair {
@@ -45,5 +52,12 @@ html {
 .score {
 	position: absolute;
 	color: white;
-	top: -24px;
+	top: -40px;
+	max-width: max-content;
+}
+
+.controls {
+	position: absolute;
+	top: -40px;
+	right: 0;
 }

@@ -4,20 +4,26 @@ import gleam/result
 import plinth/browser/document
 import plinth/browser/element
 import plinth/browser/event
+import plinth/browser/window
+import plinth/javascript/global
 import pream
+import pream/hooks
 import pream/signal
 import pream/vnode
 import senshi/bug
+import senshi/controls
 import senshi/crosshair
 import senshi/scene
 import senshi/score
 
-const min_bugs_to_trigger = 2
+const min_bugs_to_trigger = 1
 
 pub fn main() -> pream.PreactComponent {
-  let bugs_state = pream.use_signal(bug.spawn())
-
-  let scored_bugs = pream.use_signal([])
+  let is_playing = hooks.use_signal(False)
+  let scene_rect = hooks.use_signal(#(0.0, 0.0, 0.0, 0.0))
+  // TODO: this will be filled after game has started
+  let bugs_state = hooks.use_signal([])
+  let scored_bugs = hooks.use_signal([])
 
   let total_score =
     signal.map(scored_bugs, fn(s) {
@@ -28,13 +34,35 @@ pub fn main() -> pream.PreactComponent {
       })
     })
 
+  let sync_scene_rect = fn() {
+    case scene.collect_scene_rect() {
+      Ok(rect) -> {
+        signal.set(scene_rect, rect)
+
+        Nil
+      }
+      _ -> Nil
+    }
+  }
+
+  let start_game = fn() {
+    sync_scene_rect()
+    bugs_state |> signal.set(bug.spawn([], signal.peek(scene_rect)))
+
+    signal.set(is_playing, True)
+
+    Nil
+  }
+
+  global.set_timeout(0, sync_scene_rect)
+
+  window.add_event_listener("resize", fn(_) { sync_scene_rect() })
+
   document.add_event_listener("click", fn(ev) {
     case
       ev
       |> event.target()
       |> element.cast
-      |> result.replace_error(Nil)
-      |> result.try(element.parent_element)
       |> result.replace_error(Nil)
       |> result.try(fn(element) {
         element
@@ -60,7 +88,8 @@ pub fn main() -> pream.PreactComponent {
         signal.set(
           bugs_state,
           case list.length(changed) == min_bugs_to_trigger {
-            True -> list.append(changed, bug.spawn())
+            True ->
+              list.append(changed, bug.spawn(changed, signal.peek(scene_rect)))
             False -> changed
           },
         )
@@ -77,13 +106,18 @@ pub fn main() -> pream.PreactComponent {
     total_score
     |> vnode.map_signal(fn(score) { score.new(score) |> vnode.element }),
   )
-  |> vnode.child(crosshair.new() |> vnode.element)
   |> vnode.child(
+    controls.new(controls.ControlProps(is_playing, start_game)) |> vnode.element,
+  )
+  |> vnode.child(crosshair.new(scene_rect) |> vnode.element)
+  |> vnode.children(
     bugs_state
-    |> vnode.map_signal(fn(bugs) {
-      let to_render =
-        bugs |> list.map(fn(bug) { bug |> bug.new |> vnode.element })
-      vnode.fragment() |> vnode.children(to_render) |> vnode.element
+    |> signal.value
+    |> list.map(fn(bug) {
+      vnode.fragment()
+      |> vnode.prop("key", bug.id)
+      |> vnode.child(bug.new(bug) |> vnode.element)
+      |> vnode.element
     }),
   )
   |> pream.to_preact

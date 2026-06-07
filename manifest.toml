@@ -12,11 +12,11 @@ packages = [
   { name = "gleam_stdlib", version = "1.0.3", build_tools = ["gleam"], requirements = [], otp_app = "gleam_stdlib", source = "hex", outer_checksum = "1F543AFBA5D33DA493E6087F4E4C4F20D899411343512686C98A8ABB2963CF22" },
   { name = "gleeunit", version = "1.10.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleeunit", source = "hex", outer_checksum = "254B697FE72EEAD7BF82E941723918E421317813AC49923EE76A18C788C61E72" },
   { name = "plinth", version = "0.10.2", build_tools = ["gleam"], requirements = ["gleam_javascript", "gleam_json", "gleam_stdlib"], otp_app = "plinth", source = "hex", outer_checksum = "3FE77CED3F19D70918EE32CE8BFB12BE1C28CA004D997F874C2D8DAD2DB73D87" },
-  { name = "pream", version = "1.1.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "plinth"], otp_app = "pream", source = "hex", outer_checksum = "2F36CCA12A3E4E99C1B7C48FA09B14C1ECCFDF52437930166EFB8BA18F0820D4" },
+  { name = "pream", version = "1.3.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "plinth"], otp_app = "pream", source = "hex", outer_checksum = "2EDAED590921F220D1AA1C8EC227897E56B8AA95937162130EE1BF97CC38DA2F" },
 ]
 
 [requirements]
 gleam_stdlib = { version = ">= 1.0.0 and < 2.0.0" }
 gleeunit = { version = ">= 1.0.0 and < 2.0.0" }
 plinth = { version = ">= 0.10.2 and < 1.0.0" }
-pream = { version = ">= 1.1.0 and < 2.0.0" }
+pream = { version = ">= 1.3.0 and < 2.0.0" }

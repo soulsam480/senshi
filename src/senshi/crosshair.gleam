@@ -2,22 +2,17 @@ import gleam/bool
 import gleam/dynamic/decode
 import gleam/float
 import gleam/int
-import gleam/result
 import plinth/browser/document
-import plinth/browser/dom_rect
-import plinth/browser/element
-import plinth/browser/window
-import plinth/javascript/global
-import pream
+import pream/hooks
 import pream/signal
 import pream/vnode
+import senshi/scene
 import senshi/utils
 
 const crosshair_buffer = 20
 
-pub fn new() {
-  let position = pream.use_signal(#(0, 0))
-  let scene_rect = pream.use_signal(#(0.0, 0.0, 0.0, 0.0))
+pub fn new(scene_rect: signal.Signal(scene.SceneRect)) {
+  let position = hooks.use_signal(#(0, 0))
 
   let position_decoder = {
     use client_x <- decode.field("clientX", decode.int)
@@ -37,21 +32,6 @@ pub fn new() {
       _ -> Nil
     }
   })
-
-  let sync_scene_rect = fn() {
-    case collect_scene_rect() {
-      Ok(rect) -> {
-        signal.set(scene_rect, rect)
-
-        Nil
-      }
-      _ -> Nil
-    }
-  }
-
-  global.set_timeout(0, sync_scene_rect)
-
-  window.add_event_listener("resize", fn(_) { sync_scene_rect() })
 
   vnode.span()
   |> vnode.class("crosshair")
@@ -73,20 +53,6 @@ pub fn new() {
     |> vnode.prop("width", "80px")
     |> vnode.element,
   )
-}
-
-fn collect_scene_rect() {
-  use el <- result.try(document.query_selector(".scene"))
-
-  let rect = el |> element.get_bounding_client_rect
-
-  #(
-    dom_rect.x(rect),
-    dom_rect.y(rect),
-    dom_rect.width(rect),
-    dom_rect.height(rect),
-  )
-  |> Ok
 }
 
 fn is_in_rect(rect: #(Float, Float, Float, Float), pos: #(Int, Int)) {
